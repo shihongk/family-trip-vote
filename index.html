@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Family trip vote</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%232342d6'/><path d='M8 17l5 5 11-12' fill='none' stroke='%23ffcf33' stroke-width='4'/></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1230);--card:light-dark(#fff,#182048);--ink:light-dark(#111a44,#eef1ff);--mute:light-dark(#525c85,#aab4de);--line:light-dark(#cfd6ee,#35407a);--soft:light-dark(#eef2ff,#1d2657);--blue:light-dark(#2342d6,#8ea3ff);--onb:light-dark(#fff,#0d1230);--field:light-dark(#2342d6,#1a2ea0);--yel:#ffcf33;--red:light-dark(#c8321f,#ff9382)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;padding-bottom:90px}
+.w{max-width:760px;margin:0 auto;padding-inline:16px}
+h1,h2,h3{font-weight:800;line-height:1.15;margin:0}h1{font-size:34px}h2{font-size:24px;margin:24px 0 8px}h3{font-size:19px}
+p{margin:0 0 10px;max-width:62ch}.m{color:var(--mute);font-size:15px}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px;box-shadow:0 0 0 2px var(--ink)}
+header{background:var(--field);color:#fff;padding:20px 0 16px}header p{margin:6px 0 0}header button{background:none;border:0;padding:0;min-height:44px;color:#fff;font-weight:600;text-decoration:underline}
+nav{position:sticky;top:0;z-index:3;background:var(--bg);border-bottom:1px solid var(--line)}nav .w{display:flex}
+nav button{flex:1;min-height:52px;border:0;background:none;font-weight:600;color:var(--mute);border-bottom:4px solid transparent}nav button[aria-selected=true]{color:var(--ink);border-color:var(--blue)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.pl{border-top:6px solid hsl(var(--ah) 80% 52%)}
+.az{--a-tint:light-dark(hsl(var(--ah) 85% 92%),hsl(var(--ah) 40% 24%));--a-ink:light-dark(hsl(var(--ah) 75% 22%),hsl(var(--ah) 85% 88%))}
+.gh{background:var(--a-tint);color:var(--a-ink);border-radius:12px;padding:10px 14px;margin:22px 0 12px}.gh h2{margin:0;font-size:20px}.gh p{margin:0;font-size:15px}
+.top{display:flex;gap:12px;align-items:flex-start;margin-bottom:8px}.top p{margin:4px 0 0}
+.ic{flex:none;width:46px;height:46px;border-radius:12px;background:var(--a-tint);color:var(--a-ink);display:grid;place-items:center}.ic svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{flex:1 1 0;min-height:50px;border:0;background:none;padding:0 4px;font-weight:600}.seg button+button{border-left:1px solid var(--line)}
+.seg [data-v=love][aria-pressed=true]{background:var(--blue);color:var(--onb)}.seg [data-v=ok][aria-pressed=true]{background:var(--yel);color:#111a44}.seg [data-v=no][aria-pressed=true]{background:var(--mute);color:var(--bg)}
+input[type=text],textarea{width:100%;min-height:48px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:10px 12px;font-size:16px}textarea{display:block;margin-top:8px}
+summary{min-height:36px;padding-top:8px;color:var(--mute);font-size:15px;cursor:pointer}
+.btn{min-height:50px;border:0;border-radius:10px;background:var(--blue);color:var(--onb);font-weight:600;padding:0 18px}.btn.g{background:var(--soft);color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.pick{display:flex;gap:8px;overflow-x:auto;padding:14px 0 6px}.pick button{flex:none;min-height:46px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:0 14px;font-weight:600}.pick button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.sb{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--soft);margin:8px 0}.sb i{display:block}.sb .love{background:var(--blue)}.sb .ok{background:var(--yel)}.sb .no{background:var(--mute)}
+.cm{border-left:4px solid var(--yel);padding-left:10px;margin:8px 0 0;overflow-wrap:anywhere}
+.foot{position:fixed;inset:auto 0 0;background:var(--yel);color:#111a44;z-index:4;padding:12px 0 max(12px,env(safe-area-inset-bottom));font-weight:600}
+</style></head><body>
+<header><div class="w"><h1>Family trip vote</h1><p id="who"></p></div></header>
+<nav hidden><div class="w" role="tablist"><button role="tab" data-t="places">Places</button><button role="tab" data-t="acts">Activities</button><button role="tab" data-t="res">Results</button></div></nav>
+<main class="w" id="main"></main>
+<div class="foot" hidden><div class="w" id="sync" role="status"></div></div>
+<script>
+{
+// Places and activities. Activity row: id, name, stop, type, outing days, best for, text. Never change an id: votes are stored under it.
+const P=[
+{"id":"au","n":"Australia","r":"Cairns, Sydney, Canberra","t":"26°C, then 13 to 17°C","sn":"Small machine-made slope","w":"Reef, science centre, light festival. Three regions to cover.","h":12,"b":[["cns","Cairns",190,26],
+ ["syd","Sydney",265,17],
+ ["cbr","Canberra",95,13]],"a":[
+ ["reef","Great Barrier Reef platform day","cns","Nature",1,"Both","Waterslide, glass-bottom boat and shallow snorkelling. Works for non-swimmers. The reef is still recovering from bleaching."],
+ ["kuranda","Rainforest train, cableway and crocodiles","cns","Animals",1,"Both","Old mountain railway up, cable car over the trees, then a crocodile park boat ride."],
+ ["lagoon","Cairns swimming lagoon","cns","Play",0.5,"Both","Free public pool by the sea. A good rest-day outing."],
+ ["green","Green Island half day","cns","Nature",0.5,"Younger","A gentler reef trip. Probably instead of the platform day, not as well."],
+ ["vivid","Vivid Sydney light walk","syd","Evening",0,"Both","Light festival around the harbour. Free, from 6pm."],
+ ["zoo","Taronga Zoo by ferry","syd","Animals",1,"Younger","Harbour ferry, then the zoo on the hill above the water."],
+ ["dino","Australian Museum dinosaurs","syd","Science",0.5,"Older","Free natural history museum with a children’s room."],
+ ["whale","Whale cruise","syd","Animals",0.5,"Both","Humpbacks migrate past Sydney in June. Can be rough at sea."],
+ ["escape","Escape room","syd","Play",0.5,"Both","Check for one that suits both ages."],
+ ["quest","Questacon science centre","cbr","Science",1,"Older","Over 200 hands-on exhibits, an earthquake room and a robot that plays air hockey."],
+ ["snow","Corin Forest snow play","cbr","Snow",0.5,"Younger","1.5 hours of tobogganing, clothing included. Dates not confirmed."],
+ ["space","Space centre or dinosaur museum","cbr","Science",0.5,"Older","A half-day extra in Canberra."],
+ ["xgc","Swap Canberra for Gold Coast theme parks","","Route change",0,"Younger","Three theme parks on one pass. You would lose the science centre and the snow."],
+ ["xul","Add two nights at Uluru","","Route change",0,"","Desert scenery, little hands-on for the kids."]]},
+{"id":"nz","n":"New Zealand","r":"Rotorua, Tekapo, Queenstown, Te Anau, Christchurch","t":"About 8 to 14°C","sn":"Best odds, machine-made","w":"Most new experiences and the best snow. Long drives.","h":170,"b":[["rot","Rotorua",18,14],
+ ["tek","Tekapo",205,8],
+ ["qt","Queenstown",265,8],
+ ["ta","Te Anau",150,null],
+ ["chc","Christ­church",325,null]],"a":[
+ ["maori","Living Māori village","rot","Culture",0.5,"Both","Guided by families who live there. Corn cooked in a hot pool and a view of a big geyser."],
+ ["spa","Polynesian Spa family pools","rot","Play",0,"Younger","Small slide and warm lakeside pools. Works after the flight."],
+ ["waiotapu","Wai-O-Tapu geyser and colour pools","rot","Nature",0.5,"Older","Bubbling mud, steaming craters and a daily geyser at 10:15am."],
+ ["hobbiton","Hobbiton film set","rot","Culture",1,"Both","44 hobbit holes on a working sheep farm."],
+ ["redwoods","Redwoods treewalk at night","rot","Evening",0,"Both","700 m of lit bridges between tall trees. Kids must walk it all."],
+ ["luger","Rotorua gondola and luge","rot","Rides",0.5,"Both","Choose this or the Queenstown luge, not both."],
+ ["tube","Tekapo snow tube","tek","Snow",0.5,"Younger","A 150 m tube run. Weather dependent, minimum height 1 m."],
+ ["rink","Tekapo ice rink","tek","Snow",0.5,"Both","Outdoor skating by the lake, with penguin aids for beginners."],
+ ["pools","Tekapo hot pools","tek","Play",0,"Both","Warm pools facing the mountains, next to the snow tube."],
+ ["sheep","Mt Hay farm: shearing and sheepdogs","tek","Animals",0.5,"Both","A real high-country farm. Kids keep a shepherd’s whistle."],
+ ["muster","Ride out with a shepherd","tek","Animals",0.5,"Older","Small group of four at most, so not everyone could join."],
+ ["stars","Dark Sky stargazing","tek","Evening",0,"Older","Telescopes in a dark-sky reserve. Age 5 and up. Refunded if cloudy."],
+ ["hillary","Hillary Alpine Centre, Mt Cook","tek","Science",0.5,"Older","Museum and planetarium, paired with a short glacier walk."],
+ ["puzzle","Puzzling World, Wānaka","qt","Play",0.5,"Both","Tilted rooms, illusions and a big outdoor maze."],
+ ["lugeq","Queenstown gondola and luge","qt","Rides",0.5,"Both","Kids of 110 to 135 cm ride the Blue track alone."],
+ ["coronet","Coronet Peak snow play and sledding","qt","Snow",1,"Younger","Machine-made snow slope."],
+ ["steam","Earnslaw steamship and farm","qt","Animals",0.5,"Younger","1912 steamship. It is out of service some winters, with another boat instead."],
+ ["jet","Shotover Jet","qt","Rides",0.5,"Older","Fast boat through a canyon. Very cold in June, minimum height 1 m."],
+ ["glow","Glowworm caves","ta","Nature",0.5,"Both","Boat, cave walk, then drift under thousands of glowworms."],
+ ["milford","Milford Sound cruise","ta","Nature",1,"Both","Waterfalls and seals. The road can close for avalanche risk."],
+ ["antarctic","International Antarctic Centre","chc","Science",0.5,"Both","Storm room, snow vehicle ride and penguins."]]},
+{"id":"kr","n":"Korea","r":"Busan, Gyeongju, Gangwon, Seoul","t":"24 to 27.5°C","sn":"Indoor snow park","w":"Two big cities, mountains and old temples. The warmest option.","h":330,"b":[["bus","Busan",205,26],
+ ["gyj","Gyeongju",45,27],
+ ["gan","Gangwon",140,25],
+ ["seo","Seoul",325,28]],"a":[
+ ["capsule","Sky capsule along the coast","bus","Rides",0.5,"Both","A small private cabin on a high rail above the sea. Book ahead."],
+ ["gamcheon","Gamcheon painted village","bus","Culture",0.5,"Younger","Hillside houses with a stamp trail. Steep lanes."],
+ ["baseball","Lotte Giants baseball game","bus","Evening",0.5,"Both","Singing crowds and fried chicken."],
+ ["luge","Skyline Luge Busan","bus","Rides",0.5,"Older","Three runs downhill. Check height rules for younger kids."],
+ ["maritime","National Maritime Museum","bus","Science",0.5,"Older","Free, with submarines outside and a small aquarium."],
+ ["tombs","Gyeongju tombs and pond lights by bike","gyj","Culture",0.5,"Both","Cycle between grass mounds, walk inside a tomb, stay for the lights."],
+ ["farm","Sheep farm and cheese making","gan","Hands-on",1,"Younger","Highland pasture, hand-feeding, then make your own cheese."],
+ ["seorak","Seoraksan cable car and valley walk","gan","Nature",1,"Older","The best mountain scenery in Korea."],
+ ["danoje","Danoje festival","gan","Culture",0.5,"Both","Masks, wrestling and giant swings. Dates not announced yet."],
+ ["cave","Baengnyong Cave crawl","gan","Nature",1,"Older","Helmet and overalls. Younger kids may be under the age limit. Listings give a minimum age of 7 or 9."],
+ ["hanbok","Palace in hanbok and guard ceremony","seo","Culture",0.5,"Younger","Free palace entry when you wear hanbok."],
+ ["dmz","DMZ border tour","seo","Culture",1,"Older","Look into North Korea and walk an infiltration tunnel. Steep, about 8 hours."],
+ ["lotte","Lotte World","seo","Rides",1,"Younger","Indoor theme park, so it works in rain or heat."],
+ ["snow","One Mount indoor snow park","seo","Snow",0.5,"Younger","Indoor sledding and skating."],
+ ["science","National Science Museum, Gwacheon","seo","Science",0.5,"Older","Large science museum near Seoul."],
+ ["everland","Everland","seo","Rides",1,"Both","Korea’s biggest theme park, with a safari. A second park after Lotte World."]]},
+{"id":"jp","n":"Tokyo and Toyama","r":"Tokyo, Toyama, Kanazawa","t":"25 to 26°C, rainy","sn":"Tateyama snow walls","w":"Robots, Disneyland and real snow. Often wet in June.","h":350,"b":[["tyo","Tokyo",350,26],
+ ["toy","Toyama",200,25],
+ ["kan","Kanazawa",40,25]],"a":[
+ ["disney","Tokyo Disneyland","tyo","Rides",1,"Younger","The classic park, with a full day of rides and parades."],
+ ["miraikan","Miraikan robots and space","tyo","Science",1,"Older","Robots and space shows, hands-on. Closed on Tuesdays."],
+ ["kahaku","Ueno nature and science museum","tyo","Science",0.5,"Older","Dinosaurs and hands-on floors. Children free."],
+ ["teamlab","teamLab Planets","tyo","Play",0.5,"Both","Walk through water and light. Book ahead."],
+ ["escape","Escape room","tyo","Play",0.5,"Both","Check for one in English."],
+ ["railway","Railway Museum, Omiya","tyo","Science",0.5,"Older","Real trains and driving simulators."],
+ ["tateyama","Tateyama snow walls","toy","Snow",1,"Both","Cable car and bus to 2,450 m. Dates not announced yet."],
+ ["kurobe","Kurobe Gorge open-air train","toy","Nature",0.5,"Both","Only part of the line ran in 2026."],
+ ["fukui","Fukui dinosaur museum","kan","Science",1,"Older","Among the largest dinosaur museums. Fossil dig needs booking. Long day out."],
+ ["castle","Kanazawa castle and market","kan","Culture",0.5,"","Gardens, samurai streets and a seafood market."]]},
+{"id":"nl","n":"Netherlands and neighbours","r":"Amsterdam, Efteling, Antwerp, Cologne","t":"20 to 23°C","sn":"Indoor snow tubing","w":"Science by train, no car. Mostly cities.","h":28,"b":[["ams","Amsterdam",225,20],
+ ["eft","Efteling",120,21],
+ ["ant","Antwerp",28,22],
+ ["cgn","Cologne",345,23]],"a":[
+ ["nemo","NEMO science museum","ams","Science",1,"Older","Floors of hands-on experiments and a rooftop."],
+ ["zaanse","Zaanse Schans windmills","ams","Culture",0.5,"Both","Go inside working windmills and watch clogs being made."],
+ ["canal","Canal boat","ams","Rides",0.5,"Both","Easy first-day outing."],
+ ["naturalis","Naturalis natural history museum","ams","Science",0.5,"Older","In Leiden, a short train ride away."],
+ ["efteling","Efteling theme park","eft","Rides",1,"Younger","Fairytale forest and family rides."],
+ ["techno","Technopolis science centre","ant","Science",1,"Older","In Mechelen, between Antwerp and Brussels."],
+ ["iguanodon","Brussels dinosaur museum","ant","Science",0.5,"Older","30 Iguanodon skeletons. Closed on Mondays."],
+ ["tubing","SnowWorld Antwerp tubing","ant","Snow",0.5,"Younger","Indoor snow, age 4 and up."],
+ ["escape","Escape room","ant","Play",0.5,"Both","Check for one in English."],
+ ["bruges","Day trip to Bruges or Ghent","ant","Culture",1,"","Canals and castles by train. Under-12s ride free with an adult."],
+ ["choc","Cologne chocolate museum","cgn","Hands-on",0.5,"Younger","See chocolate made, with a chocolate fountain."],
+ ["phantasia","Phantasialand","cgn","Rides",1,"Older","Bigger rides, many with height limits."],
+ ["xparis","Swap Cologne for Disneyland Paris","","Route change",0,"Younger","Adds a Disneyland day."]]}];
+const IC={"Nature":"M3 38l14-22 9 13 6-8 13 17zM33 9a3 3 0 1 0 6 0 3 3 0 1 0-6 0","Animals":"M15 31a9 7.5 0 1 0 18 0 9 7.5 0 1 0-18 0M8 21v3M18 12v4M30 12v4M40 21v3","Play":"M8 40l22-28h10M30 12v28M16 30h14","Evening":"M36 30A16 16 0 1 1 20 10a13 13 0 0 0 16 20zM36 8v8M32 12h8","Science":"M19 6h10M21 6v13L9 40h30L27 19V6M15 31h18","Snow":"M24 4v40M7 14l34 20M7 34l34-20","Rides":"M8 24a16 16 0 1 0 32 0 16 16 0 1 0-32 0M24 8v32M8 24h32M13 13l22 22M35 13L13 35","Culture":"M5 18L24 7l19 11zM9 22v14M19 22v14M29 22v14M39 22v14M5 40h38","Hands-on":"M12 26v-8a3 3 0 0 1 6 0v6-14a3 3 0 0 1 6 0v12-9a3 3 0 0 1 6 0v11-5a3 3 0 0 1 6 0v12c0 8-5 11-12 11S14 38 12 26z","Route change":"M8 40c10-2 6-14 16-16s6-14 16-16M5 40a3 3 0 1 0 6 0 3 3 0 1 0-6 0M37 8a3 3 0 1 0 6 0 3 3 0 1 0-6 0"};
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const V={love:'Love it',ok:'It’s OK',no:'No thanks'},LS='tripvote1';
+const get=k=>{try{return JSON.parse(localStorage.getItem(LS+k)||'null')}catch(e){return null}},put=(k,v)=>{try{localStorage.setItem(LS+k,JSON.stringify(v))}catch(e){}};
+// The family link carries the script id (s) and the family key (k) after the #. Neither is stored in this file.
+const h=new URLSearchParams(location.hash.slice(1)),L=/^[\w-]{20,200}$/.test(h.get('s')||'')&&h.get('k')?{s:h.get('s'),k:h.get('k')}:get('link');
+if(L)put('link',L);
+const ITEMS={};for(const p of P){ITEMS[p.id]={n:p.n,p:p.n,w:'Whole place',h:p.h};for(const a of p.a)ITEMS[p.id+'-'+a[0]]={n:a[1],p:p.n,w:p.n,h:p.h}}
+let me=get('me')||'',mine=get('mine')||{},pend=get('pend')||{},all=[],ui={t:'places',p:'au'},busy=0,timer,fails=0,loaded=0;
+const say=t=>{$('#sync').textContent=t};
+async function call(b){const r=await fetch('https://script.google.com/macros/s/'+L.s+'/exec',{method:'POST',body:JSON.stringify({k:L.k,...b})});const j=await r.json();if(!j.ok)throw Error(j.error||'failed');return j}
+const setAll=l=>{all=l.filter(x=>ITEMS[x.id]);for(const x of all)if(same(x.name,me)&&!pend[x.id])mine[x.id]={v:x.v,c:x.c};put('mine',mine);loaded=1};
+const same=(a,b)=>a.trim().toLowerCase()===b.trim().toLowerCase();
+const count=()=>Object.values(mine).filter(x=>x.v).length;
+function idle(){say(Object.keys(pend).length?'Saving…':count()?`Saved. You have voted on ${count()} thing${count()===1?'':'s'}.`:'Tap a button to vote. It saves by itself.')}
+async function flush(){clearTimeout(timer);if(busy||!me)return;const ids=Object.keys(pend);if(!ids.length)return idle();busy=1;const sent=JSON.stringify(pend),who=me;say('Saving…');
+ try{const j=await call({a:'save',name:who,votes:ids.map(i=>({id:i,place:ITEMS[i].p,item:ITEMS[i].n===ITEMS[i].p?'Whole place':ITEMS[i].n,v:pend[i].v,c:pend[i].c}))});
+  const old=JSON.parse(sent);for(const i of ids)if(pend[i]&&JSON.stringify(pend[i])===JSON.stringify(old[i]))delete pend[i];put('pend',pend);fails=0;busy=0;if(who===me){me=j.name;put('me',me)}setAll(j.votes);idle();if(ui.t==='res')draw();if(Object.keys(pend).length)flush()}
+ catch(e){busy=0;fails++;say(e.message==='key'?'This link no longer works. Ask for the new one.':'Not saved yet. Your votes are kept on this phone and will be sent when it reconnects.');timer=setTimeout(flush,Math.min(60000,5000*fails))}}
+function vote(id,part){mine[id]={v:'',c:'',...mine[id],...part};pend[id]=mine[id];put('mine',mine);put('pend',pend);say('Saving…');clearTimeout(timer);timer=setTimeout(flush,900)}
+async function pull(){if(!L)return;try{setAll((await call({a:'list'})).votes);if(!me)draw();else{paint();if(ui.t==='res')draw();if(!Object.keys(pend).length)idle()}}catch(e){if(e.message==='key'){say('This link no longer works. Ask for the new one.');$('.foot').hidden=false}else if(ui.t==='res'){loaded=loaded||-1;draw()}}}
+// fill in saved votes without redrawing, so nobody loses a half-typed comment
+function paint(){document.querySelectorAll('.seg').forEach(s=>{const x=mine[s.dataset.id]||{};s.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',x.v===b.dataset.v));const t=document.getElementById('c-'+s.dataset.id);if(t&&t!==document.activeElement){t.value=x.c||'';if(x.c)t.closest('details').open=true}})}
+const seg=id=>{const x=mine[id]||{};return `<div class="seg" role="group" aria-label="Vote on ${esc(ITEMS[id].n)}" data-id="${id}">${Object.entries(V).map(([k,t])=>`<button type="button" data-v="${k}" aria-pressed="${x.v===k}">${t}</button>`).join('')}</div><details ${x.c?'open':''}><summary>Add a comment</summary><textarea id="c-${id}" data-c="${id}" rows="2" maxlength="300" aria-label="Comment on ${esc(ITEMS[id].n)}">${esc(x.c)}</textarea></details>`};
+function name(){const known=[...new Set(all.map(x=>x.name))];return `<h2>Who’s voting?</h2>${known.length?`<p>Tap your name if you’ve voted before.</p><div class="row">${known.map(n=>`<button class="btn g" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div>`:''}<form id="nf"><label for="nm"><b>${known.length?'Or add':'Type'} your name</b></label><input type="text" id="nm" maxlength="30" autocomplete="off" required placeholder="A nickname is fine"><div class="row"><button class="btn">Start voting</button></div></form>`}
+const places=()=>`<h2>Where do you want to go?</h2><p>Vote on each place. Then tap Activities to vote on what to do there.</p>`+P.map(p=>`<section class="card pl" style="--ah:${p.h}"><h3>${p.n}</h3><p class="m" style="margin:4px 0">${p.r}</p><p>${p.w}</p><p class="m">By day: ${p.t}<br>Snow: ${p.sn}</p>${seg(p.id)}<button class="btn g" style="width:100%;margin-top:8px" data-go="${p.id}">See ${p.a.length} activities</button></section>`).join('');
+const pick=()=>`<div class="pick" role="group" aria-label="Place">${P.map(p=>`<button type="button" data-p="${p.id}" aria-pressed="${p.id===ui.p}">${p.n}</button>`).join('')}</div>`;
+function acts(){const p=P.find(x=>x.id===ui.p);return pick()+[...p.b,['','Other ideas for the route',210,0]].map(b=>{const y=p.a.filter(a=>a[2]===b[0]);return y.length?`<div class="gh az" style="--ah:${b[2]}"><h2>${b[1]}</h2>${b[3]?`<p>About ${b[3]}°C by day</p>`:''}</div>`+y.map(a=>`<section class="card az" style="--ah:${b[2]}"><div class="top"><span class="ic" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="${IC[a[3]]||IC.Nature}"/></svg></span><div><h3>${a[1]}</h3><p>${a[6]}</p><p class="m">${b[0]?a[4]===1?'Full day':a[4]?'Half day':'Evening or short stop':'Route change'}</p></div></div>${seg(p.id+'-'+a[0])}</section>`).join(''):''}).join('')}
+function tally(id){const l=all.filter(x=>x.id===id),n=k=>l.filter(x=>x.v===k);return{id,l,love:n('love'),ok:n('ok'),no:n('no'),s:n('love').length*2+n('ok').length-n('no').length*2,n:l.filter(x=>x.v).length}}
+const bar=t=>`${t.n?`<div class="sb" aria-hidden="true">${['love','ok','no'].map(k=>t[k].length?`<i class="${k}" style="flex:${t[k].length}"></i>`:'').join('')}</div>`:''}<p class="m" style="margin:0">${['love','ok','no'].filter(k=>t[k].length).map(k=>`${V[k]}: ${t[k].map(x=>esc(x.name)).join(', ')}`).join('<br>')||(t.l.length?'Comments only':'No votes yet')}</p>${t.l.filter(x=>x.c).map(x=>`<p class="cm"><b>${esc(x.name)}:</b> ${esc(x.c)}</p>`).join('')}`;
+function res(){if(!loaded)return '<h2>Results</h2><p>Loading everyone’s votes…</p>';if(loaded<0)return '<h2>Results</h2><p>Couldn’t reach the votes. Check your connection.</p><button class="btn" data-again>Try again</button>';
+ const who=[...new Set(all.map(x=>x.name))],pl=P.map(p=>tally(p.id)).sort((a,b)=>b.s-a.s||b.n-a.n),ac=Object.keys(ITEMS).filter(i=>i.includes('-')).map(tally).filter(t=>t.l.length).sort((a,b)=>b.s-a.s||b.love.length-a.love.length);
+ return `<h2>Places</h2><p>${who.length?`${who.length} ${who.length===1?'person has':'people have'} voted: ${who.map(esc).join(', ')}.`:'Nobody has voted yet.'}</p>`+pl.map(t=>`<section class="card pl" style="--ah:${ITEMS[t.id].h}"><h3>${ITEMS[t.id].n}</h3>${bar(t)}</section>`).join('')+`<h2>Activities, favourites first</h2>`+(ac.length?ac.map(t=>`<section class="card pl" style="--ah:${ITEMS[t.id].h}"><h3>${ITEMS[t.id].n}</h3><p class="m" style="margin:2px 0">${ITEMS[t.id].p}</p>${bar(t)}</section>`).join(''):'<p>No activity votes yet.</p>')}
+function draw(){const on=L&&me;$('nav').hidden=$('.foot').hidden=!on;$('#who').innerHTML=on?`Voting as <b>${esc(me)}</b>. <button data-sw>Not you?</button>`:'Vote on where to go and what to do.';
+ document.querySelectorAll('nav [data-t]').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===ui.t));
+ $('#main').innerHTML=!L?'<h2>You need the family link</h2><p>This page opens with the link shared in your family chat. Please open that full link again.</p>':!me?name():{places,acts,res}[ui.t]()}
+function start(n){n=n.trim().slice(0,30);if(!n)return;me=(all.find(x=>same(x.name,n))||{name:n}).name;mine={};put('me',me);for(const x of all)if(same(x.name,me))mine[x.id]={v:x.v,c:x.c};put('mine',mine);ui.t='places';draw();idle();scrollTo(0,0)}
+document.addEventListener('submit',e=>{e.preventDefault();start($('#nm').value)});
+document.addEventListener('input',e=>{const i=e.target.dataset.c;if(i)vote(i,{c:e.target.value})});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.v){const i=b.parentNode.dataset.id;vote(i,{v:mine[i]?.v===d.v?'':d.v});paint()}
+ else if(d.t){ui.t=d.t;draw();scrollTo(0,0);if(d.t==='res')pull()}
+ else if(d.go||d.p){ui.p=d.go||d.p;ui.t='acts';draw();scrollTo(0,0)}
+ else if(d.n)start(d.n);
+ else if('again'in d){loaded=0;draw();pull()}
+ else if('sw'in d){if(Object.keys(pend).length||busy){say('Still saving. Try again in a moment.');flush();return}me='';mine={};put('me','');put('mine',mine);draw();pull()}});
+addEventListener('online',flush);document.addEventListener('visibilitychange',()=>{if(document.hidden)flush();else{flush();pull()}});
+setInterval(()=>{if(ui.t==='res'&&!document.hidden&&me)pull()},30000);
+draw();if(me)idle();flush();pull();
+}
+</script></body></html>
