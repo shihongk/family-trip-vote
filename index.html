@@ -14,7 +14,7 @@ h1,h2,h3{font-weight:800;line-height:1.15;margin:0}h1{font-size:34px}h2{font-siz
 p{margin:0 0 10px;max-width:62ch}.m{color:var(--mute);font-size:15px}
 button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
 :focus-visible{outline:3px solid var(--yel);outline-offset:2px;box-shadow:0 0 0 2px var(--ink)}
-header{background:var(--field);color:#fff;padding:20px 0 16px}header p{margin:6px 0 0}header button{background:none;border:0;padding:0;min-height:44px;color:#fff;font-weight:600;text-decoration:underline}
+header{background:var(--field);color:#fff;padding:20px 0 16px}header p{margin:6px 0 0}
 nav{position:sticky;top:0;z-index:3;background:var(--bg);border-bottom:1px solid var(--line)}nav .w{display:flex}
 nav button{flex:1;min-height:52px;border:0;background:none;font-weight:600;color:var(--mute);border-bottom:4px solid transparent}nav button[aria-selected=true]{color:var(--ink);border-color:var(--blue)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
@@ -29,8 +29,9 @@ nav button{flex:1;min-height:52px;border:0;background:none;font-weight:600;color
 input[type=text],textarea{width:100%;min-height:48px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:10px 12px;font-size:16px}textarea{display:block;margin-top:8px}
 summary{min-height:36px;padding-top:8px;color:var(--mute);font-size:15px;cursor:pointer}
 .btn{min-height:50px;border:0;border-radius:10px;background:var(--blue);color:var(--onb);font-weight:600;padding:0 18px}.btn.g{background:var(--soft);color:var(--ink)}
-.row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.pick{display:flex;gap:8px;overflow-x:auto;padding:14px 0 6px}.pick button{flex:none;min-height:46px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:0 14px;font-weight:600}.pick button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-.sb{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--soft);margin:8px 0}.sb i{display:block}.sb .love{background:var(--blue)}.sb .ok{background:var(--yel)}.sb .no{background:var(--mute)}
+select{font:inherit;color:inherit;width:100%;min-height:48px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:0 8px;font-size:16px}header select{width:auto;min-width:150px;min-height:44px;background:#fff;color:#111a44;border:0;font-weight:600;margin-inline-start:8px}
+.flt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 4px}.flt label{font-size:14px;color:var(--mute)}.flt select{color:var(--ink)}.tag{display:inline-block;background:var(--soft);border-radius:6px;font-size:14px;padding:1px 8px;margin:0 5px 0 0}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.sb{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--soft);margin:8px 0}.sb i{display:block}.sb .love{background:var(--blue)}.sb .ok{background:var(--yel)}.sb .no{background:var(--mute)}
 .cm{border-left:4px solid var(--yel);padding-left:10px;margin:8px 0 0;overflow-wrap:anywhere}
 .foot{position:fixed;inset:auto 0 0;background:var(--yel);color:#111a44;z-index:4;padding:12px 0 max(12px,env(safe-area-inset-bottom));font-weight:600}
 </style></head><body>
@@ -143,46 +144,57 @@ const get=k=>{try{return JSON.parse(localStorage.getItem(LS+k)||'null')}catch(e)
 const h=new URLSearchParams(location.hash.slice(1)),L=/^[\w-]{20,200}$/.test(h.get('s')||'')&&h.get('k')?{s:h.get('s'),k:h.get('k')}:get('link');
 if(L)put('link',L);
 const ITEMS={};for(const p of P){ITEMS[p.id]={n:p.n,p:p.n,w:'Whole place',h:p.h};for(const a of p.a)ITEMS[p.id+'-'+a[0]]={n:a[1],p:p.n,w:p.n,h:p.h}}
-let me=get('me')||'',mine=get('mine')||{},pend=get('pend')||{},all=[],ui={t:'places',p:'au'},busy=0,timer,fails=0,loaded=0;
+let me=get('me')||'',all=get('all')||[],people=get('people')||[],pend=get('pend2')||{},ui={t:'places',...get('ui')},busy=0,timer,fails=0,loaded=all.length?1:0;
+const F={p:'au',b:'',k:'',s:'',m:'',rp:'',rk:'',rw:'',rm:''};for(const k in F)ui[k]??=F[k];
 const say=t=>{$('#sync').textContent=t};
 async function call(b){const r=await fetch('https://script.google.com/macros/s/'+L.s+'/exec',{method:'POST',body:JSON.stringify({k:L.k,...b})});const j=await r.json();if(!j.ok)throw Error(j.error||'failed');return j}
-const setAll=l=>{all=l.filter(x=>ITEMS[x.id]);for(const x of all)if(same(x.name,me)&&!pend[x.id])mine[x.id]={v:x.v,c:x.c};put('mine',mine);loaded=1};
 const same=(a,b)=>a.trim().toLowerCase()===b.trim().toLowerCase();
-const count=()=>Object.values(mine).filter(x=>x.v).length;
-function idle(){say(Object.keys(pend).length?'Saving…':count()?`Saved. You have voted on ${count()} thing${count()===1?'':'s'}.`:'Tap a button to vote. It saves by itself.')}
-async function flush(){clearTimeout(timer);if(busy||!me)return;const ids=Object.keys(pend);if(!ids.length)return idle();busy=1;const sent=JSON.stringify(pend),who=me;say('Saving…');
- try{const j=await call({a:'save',name:who,votes:ids.map(i=>({id:i,place:ITEMS[i].p,item:ITEMS[i].n===ITEMS[i].p?'Whole place':ITEMS[i].n,v:pend[i].v,c:pend[i].c}))});
-  const old=JSON.parse(sent);for(const i of ids)if(pend[i]&&JSON.stringify(pend[i])===JSON.stringify(old[i]))delete pend[i];put('pend',pend);fails=0;busy=0;if(who===me){me=j.name;put('me',me)}setAll(j.votes);idle();if(ui.t==='res')draw();if(Object.keys(pend).length)flush()}
- catch(e){busy=0;fails++;say(e.message==='key'?'This link no longer works. Ask for the new one.':'Not saved yet. Your votes are kept on this phone and will be sent when it reconnects.');timer=setTimeout(flush,Math.min(60000,5000*fails))}}
-function vote(id,part){mine[id]={v:'',c:'',...mine[id],...part};pend[id]=mine[id];put('mine',mine);put('pend',pend);say('Saving…');clearTimeout(timer);timer=setTimeout(flush,900)}
-async function pull(){if(!L)return;try{setAll((await call({a:'list'})).votes);if(!me)draw();else{paint();if(ui.t==='res')draw();if(!Object.keys(pend).length)idle()}}catch(e){if(e.message==='key'){say('This link no longer works. Ask for the new one.');$('.foot').hidden=false}else if(ui.t==='res'){loaded=loaded||-1;draw()}}}
+// Rows with id zz-who in the Sheet are the list of people. Everything else is a vote.
+const setAll=l=>{people=l.filter(x=>x.id==='zz-who').map(x=>x.name);all=l.filter(x=>ITEMS[x.id]);loaded=1;put('all',all);put('people',people)};
+const my=id=>pend[me]?.[id]||all.find(x=>x.id===id&&same(x.name,me))||{v:'',c:''};
+const waiting=()=>Object.keys(pend).filter(n=>Object.keys(pend[n]).length),count=()=>Object.keys(ITEMS).filter(i=>my(i).v).length;
+function idle(){say(waiting().length?'Saving…':count()?`Saved. ${me} has voted on ${count()} thing${count()===1?'':'s'}.`:'Tap a button to vote. It saves by itself.')}
+async function flush(){clearTimeout(timer);if(busy||!L)return;const who=waiting()[0];if(!who)return me&&idle();busy=1;const sent=JSON.parse(JSON.stringify(pend[who])),ids=Object.keys(sent);say('Saving…');
+ try{const j=await call({a:'save',name:who,votes:ids.map(i=>({id:i,place:ITEMS[i].p,item:ITEMS[i].n===ITEMS[i].p?'Whole place':ITEMS[i].n,v:sent[i].v,c:sent[i].c}))});
+  setAll(j.votes);for(const i of ids)if(JSON.stringify(pend[who][i])===JSON.stringify(sent[i]))delete pend[who][i];put('pend2',pend);fails=0;busy=0;idle();if(ui.t==='res'&&me)list();if(waiting().length)flush()}
+ catch(e){busy=0;fails++;say(e.message==='key'?'This link no longer works. Ask for the new one.':'Not saved yet. Votes are kept on this phone and will be sent when it reconnects.');timer=setTimeout(flush,Math.min(60000,5000*fails))}}
+function vote(id,part){const {v,c}=my(id);(pend[me]??={})[id]={v,c,...part};put('pend2',pend);say('Saving…');clearTimeout(timer);timer=setTimeout(flush,900)}
+async function pull(){if(!L)return;try{const was=people.join();setAll((await call({a:'list'})).votes);if(!me||was!==people.join())draw();else{paint();if(ui.t==='res')list();if(!waiting().length)idle()}}catch(e){if(e.message==='key'){say('This link no longer works. Ask for the new one.');$('.foot').hidden=false}else if(!loaded){loaded=-1;if(!me||ui.t==='res')draw()}}}
 // fill in saved votes without redrawing, so nobody loses a half-typed comment
-function paint(){document.querySelectorAll('.seg').forEach(s=>{const x=mine[s.dataset.id]||{};s.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',x.v===b.dataset.v));const t=document.getElementById('c-'+s.dataset.id);if(t&&t!==document.activeElement){t.value=x.c||'';if(x.c)t.closest('details').open=true}})}
-const seg=id=>{const x=mine[id]||{};return `<div class="seg" role="group" aria-label="Vote on ${esc(ITEMS[id].n)}" data-id="${id}">${Object.entries(V).map(([k,t])=>`<button type="button" data-v="${k}" aria-pressed="${x.v===k}">${t}</button>`).join('')}</div><details ${x.c?'open':''}><summary>Add a comment</summary><textarea id="c-${id}" data-c="${id}" rows="2" maxlength="300" aria-label="Comment on ${esc(ITEMS[id].n)}">${esc(x.c)}</textarea></details>`};
-function name(){const known=[...new Set(all.map(x=>x.name))];return `<h2>Who’s voting?</h2>${known.length?`<p>Tap your name if you’ve voted before.</p><div class="row">${known.map(n=>`<button class="btn g" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div>`:''}<form id="nf"><label for="nm"><b>${known.length?'Or add':'Type'} your name</b></label><input type="text" id="nm" maxlength="30" autocomplete="off" required placeholder="A nickname is fine"><div class="row"><button class="btn">Start voting</button></div></form>`}
+function paint(){document.querySelectorAll('.seg').forEach(s=>{const x=my(s.dataset.id);s.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',x.v===b.dataset.v));const t=document.getElementById('c-'+s.dataset.id);if(t&&t!==document.activeElement){t.value=x.c||'';if(x.c)t.closest('details').open=true}})}
+const seg=id=>{const x=my(id);return `<div class="seg" role="group" aria-label="Vote on ${esc(ITEMS[id].n)}" data-id="${id}">${Object.entries(V).map(([k,t])=>`<button type="button" data-v="${k}" aria-pressed="${x.v===k}">${t}</button>`).join('')}</div><details ${x.c?'open':''}><summary>Add a comment</summary><textarea id="c-${id}" data-c="${id}" rows="2" maxlength="300" aria-label="Comment on ${esc(ITEMS[id].n)}">${esc(x.c)}</textarea></details>`};
+const opts=(l,v)=>l.map(([k,t])=>`<option value="${esc(k)}" ${k===v?'selected':''}>${esc(t)}</option>`).join(''),sel=(k,label,l)=>`<label>${label}<select data-f="${k}">${opts(l,ui[k])}</select></label>`;
+function name(){return people.length?`<h2>Who’s voting?</h2><label for="nm">Choose your name</label><select id="nm" data-who>${opts([['','Choose…'],...people.map(n=>[n,n])],'')}</select><p class="m" style="margin-top:12px">Sharing a phone? You can switch names at the top at any time.</p>`:loaded<0?'<h2>Couldn’t load the page</h2><p>Check your connection.</p><button class="btn" data-again>Try again</button>':'<p style="margin-top:24px">Loading…</p>'}
 const places=()=>`<h2>Where do you want to go?</h2><p>Vote on each place. Then tap Activities to vote on what to do there.</p>`+P.map(p=>`<section class="card pl" style="--ah:${p.h}"><h3>${p.n}</h3><p class="m" style="margin:4px 0">${p.r}</p><p>${p.w}</p><p class="m">By day: ${p.t}<br>Snow: ${p.sn}</p>${seg(p.id)}<button class="btn g" style="width:100%;margin-top:8px" data-go="${p.id}">See ${p.a.length} activities</button></section>`).join('');
-const pick=()=>`<div class="pick" role="group" aria-label="Place">${P.map(p=>`<button type="button" data-p="${p.id}" aria-pressed="${p.id===ui.p}">${p.n}</button>`).join('')}</div>`;
-function acts(){const p=P.find(x=>x.id===ui.p);return pick()+[...p.b,['','Other ideas for the route',210,0]].map(b=>{const y=p.a.filter(a=>a[2]===b[0]);return y.length?`<div class="gh az" style="--ah:${b[2]}"><h2>${b[1]}</h2>${b[3]?`<p>About ${b[3]}°C by day</p>`:''}</div>`+y.map(a=>`<section class="card az" style="--ah:${b[2]}"><div class="top"><span class="ic" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="${IC[a[3]]||IC.Nature}"/></svg></span><div><h3>${a[1]}</h3><p>${a[6]}</p><p class="m">${b[0]?a[4]===1?'Full day':a[4]?'Half day':'Evening or short stop':'Route change'}</p></div></div>${seg(p.id+'-'+a[0])}</section>`).join(''):''}).join('')}
-function tally(id){const l=all.filter(x=>x.id===id),n=k=>l.filter(x=>x.v===k);return{id,l,love:n('love'),ok:n('ok'),no:n('no'),s:n('love').length*2+n('ok').length-n('no').length*2,n:l.filter(x=>x.v).length}}
+const PL=[['','All places'],...P.map(p=>[p.id,p.n])],KD=[['','All types'],...[...new Set(P.flatMap(p=>p.a.map(a=>a[3])))].sort().map(k=>[k,k])];
+const fits=(p,a,pl,k)=>(!pl||p.id===pl)&&(!k||a[3]===k);
+function acts(){const p=P.find(x=>x.id===ui.p);return `<div class="flt">${sel('p','Place',PL)}${sel('b','Stop',p?[['','All stops'],...p.b.map(b=>[b[0],b[1]])]:[['','Choose a place first']])}${sel('k','Type',KD)}${sel('s','Suits',[['','Everyone'],['Older','Older child'],['Younger','Younger child']])}${sel('m','My votes',[['','All'],['todo','Not voted yet'],...Object.entries(V)])}</div><div id="list">${actList()}</div>`}
+function actList(){let n=0;const h=P.map(p=>[...p.b,['','Other ideas for the route',210,0]].map(b=>{const y=p.a.filter(a=>a[2]===b[0]&&fits(p,a,ui.p,ui.k)&&(!ui.b||a[2]===ui.b)&&(!ui.s||a[5]===ui.s||a[5]==='Both')&&(!ui.m||(ui.m==='todo'?!my(p.id+'-'+a[0]).v:my(p.id+'-'+a[0]).v===ui.m)));n+=y.length;return y.length?`<div class="gh az" style="--ah:${b[2]}"><h2>${b[1]}</h2>${ui.p?'':`<p>${p.n}</p>`}${b[3]?`<p>About ${b[3]}°C by day</p>`:''}</div>`+y.map(a=>`<section class="card az" style="--ah:${b[2]}"><div class="top"><span class="ic" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="${IC[a[3]]||IC.Nature}"/></svg></span><div><h3>${a[1]}</h3><p>${a[6]}</p><p><span class="tag">${a[3]}</span><span class="tag">${b[0]?a[4]===1?'Full day':a[4]?'Half day':'Short stop':'Swap'}</span></p></div></div>${seg(p.id+'-'+a[0])}</section>`).join(''):''}).join('')).join('');
+ return `<p class="m" style="margin:10px 0 0">${n} ${n===1?'activity':'activities'}${clr(['b','k','s','m'])}</p>`+(h||'<p>Nothing matches. Clear a filter to see more.</p>')}
+const clr=k=>k.some(x=>ui[x])?` <button class="btn g" style="margin-inline-start:8px;min-height:44px" data-clr="${k}">Clear filters</button>`:'';
+function tally(id){const l=all.filter(x=>x.id===id&&(!ui.rw||same(x.name,ui.rw))),n=k=>l.filter(x=>x.v===k);return{id,l:l.filter(x=>x.v||x.c),love:n('love'),ok:n('ok'),no:n('no'),s:n('love').length*2+n('ok').length-n('no').length*2,n:l.filter(x=>x.v).length}}
 const bar=t=>`${t.n?`<div class="sb" aria-hidden="true">${['love','ok','no'].map(k=>t[k].length?`<i class="${k}" style="flex:${t[k].length}"></i>`:'').join('')}</div>`:''}<p class="m" style="margin:0">${['love','ok','no'].filter(k=>t[k].length).map(k=>`${V[k]}: ${t[k].map(x=>esc(x.name)).join(', ')}`).join('<br>')||(t.l.length?'Comments only':'No votes yet')}</p>${t.l.filter(x=>x.c).map(x=>`<p class="cm"><b>${esc(x.name)}:</b> ${esc(x.c)}</p>`).join('')}`;
 function res(){if(!loaded)return '<h2>Results</h2><p>Loading everyone’s votes…</p>';if(loaded<0)return '<h2>Results</h2><p>Couldn’t reach the votes. Check your connection.</p><button class="btn" data-again>Try again</button>';
- const who=[...new Set(all.map(x=>x.name))],pl=P.map(p=>tally(p.id)).sort((a,b)=>b.s-a.s||b.n-a.n),ac=Object.keys(ITEMS).filter(i=>i.includes('-')).map(tally).filter(t=>t.l.length).sort((a,b)=>b.s-a.s||b.love.length-a.love.length);
- return `<h2>Places</h2><p>${who.length?`${who.length} ${who.length===1?'person has':'people have'} voted: ${who.map(esc).join(', ')}.`:'Nobody has voted yet.'}</p>`+pl.map(t=>`<section class="card pl" style="--ah:${ITEMS[t.id].h}"><h3>${ITEMS[t.id].n}</h3>${bar(t)}</section>`).join('')+`<h2>Activities, favourites first</h2>`+(ac.length?ac.map(t=>`<section class="card pl" style="--ah:${ITEMS[t.id].h}"><h3>${ITEMS[t.id].n}</h3><p class="m" style="margin:2px 0">${ITEMS[t.id].p}</p>${bar(t)}</section>`).join(''):'<p>No activity votes yet.</p>')}
-function draw(){const on=L&&me;$('nav').hidden=$('.foot').hidden=!on;$('#who').innerHTML=on?`Voting as <b>${esc(me)}</b>. <button data-sw>Not you?</button>`:'Vote on where to go and what to do.';
+ return `<div class="flt">${sel('rw','Person',[['','Everyone'],...people.map(n=>[n,n])])}${sel('rp','Place',PL)}${sel('rk','Type',KD)}${sel('rm','Show',[['','All votes'],['love','Loved by anyone'],['agree','Loved by everyone'],['split','Mixed views'],['c','With comments']])}</div><div id="list">${resList()}</div>`}
+function resList(){const show=t=>!ui.rm||(ui.rm==='love'?t.love.length:ui.rm==='agree'?people.length&&t.love.length===(ui.rw?1:people.length):ui.rm==='split'?t.love.length&&t.no.length:t.l.some(x=>x.c)),srt=(a,b)=>b.s-a.s||b.love.length-a.love.length||b.n-a.n;
+ const done=people.map(n=>[n,all.filter(x=>x.v&&same(x.name,n)).length]),pl=ui.rk?[]:P.filter(p=>!ui.rp||p.id===ui.rp).map(p=>tally(p.id)).filter(show).sort(srt),ac=P.flatMap(p=>p.a.filter(a=>fits(p,a,ui.rp,ui.rk)).map(a=>tally(p.id+'-'+a[0]))).filter(t=>t.l.length&&show(t)).sort(srt);
+ const card=(t,sub)=>`<section class="card pl" style="--ah:${ITEMS[t.id].h}"><h3>${ITEMS[t.id].n}</h3>${sub?`<p class="m" style="margin:2px 0">${ITEMS[t.id].p}</p>`:''}${bar(t)}</section>`;
+ return `<p class="m" style="margin:10px 0 0">Votes so far: ${done.map(([n,c])=>`${esc(n)} ${c}`).join(', ')}${clr(['rw','rp','rk','rm'])}</p>${pl.length?'<h2>Places</h2>'+pl.map(t=>card(t)).join(''):''}<h2>Activities, favourites first</h2>${ac.map(t=>card(t,1)).join('')||`<p>${all.length?'Nothing matches these filters.':'No activity votes yet.'}</p>`}`}
+const list=()=>{const l=$('#list');if(l)l.innerHTML=ui.t==='res'?resList():actList();else if(ui.t==='res')draw()};
+function draw(){if(people.length&&me&&!people.includes(me))me='';if(ui.p&&!P.some(p=>p.id===ui.p))ui.p='au';const on=L&&me;put('ui',ui);$('nav').hidden=$('.foot').hidden=!on;$('#who').innerHTML=on?`<label>Voting as<select data-who>${opts(people.map(n=>[n,n]),me)}</select></label>`:'Vote on where to go and what to do.';
  document.querySelectorAll('nav [data-t]').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===ui.t));
  $('#main').innerHTML=!L?'<h2>You need the family link</h2><p>This page opens with the link shared in your family chat. Please open that full link again.</p>':!me?name():{places,acts,res}[ui.t]()}
-function start(n){n=n.trim().slice(0,30);if(!n)return;me=(all.find(x=>same(x.name,n))||{name:n}).name;mine={};put('me',me);for(const x of all)if(same(x.name,me))mine[x.id]={v:x.v,c:x.c};put('mine',mine);ui.t='places';draw();idle();scrollTo(0,0)}
-document.addEventListener('submit',e=>{e.preventDefault();start($('#nm').value)});
+function start(n){if(!people.includes(n))return;const first=!me;me=n;put('me',me);if(first)ui.t='places';draw();flush();idle();if(first)scrollTo(0,0)}
+document.addEventListener('change',e=>{const d=e.target.dataset;if('who' in d)start(e.target.value);else if(d.f){ui[d.f]=e.target.value;if(d.f==='p'){ui.b='';draw()}else{put('ui',ui);list()}}});
 document.addEventListener('input',e=>{const i=e.target.dataset.c;if(i)vote(i,{c:e.target.value})});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
- if(d.v){const i=b.parentNode.dataset.id;vote(i,{v:mine[i]?.v===d.v?'':d.v});paint()}
+ if(d.v){const i=b.parentNode.dataset.id;vote(i,{v:my(i).v===d.v?'':d.v});paint()}
  else if(d.t){ui.t=d.t;draw();scrollTo(0,0);if(d.t==='res')pull()}
- else if(d.go||d.p){ui.p=d.go||d.p;ui.t='acts';draw();scrollTo(0,0)}
- else if(d.n)start(d.n);
- else if('again'in d){loaded=0;draw();pull()}
- else if('sw'in d){if(Object.keys(pend).length||busy){say('Still saving. Try again in a moment.');flush();return}me='';mine={};put('me','');put('mine',mine);draw();pull()}});
+ else if(d.go){Object.assign(ui,{p:d.go,b:'',k:'',s:'',m:'',t:'acts'});draw();scrollTo(0,0)}
+ else if(d.clr){for(const k of d.clr.split(','))ui[k]='';draw()}
+ else if('again'in d){loaded=0;draw();pull()}});
 addEventListener('online',flush);document.addEventListener('visibilitychange',()=>{if(document.hidden)flush();else{flush();pull()}});
-setInterval(()=>{if(ui.t==='res'&&!document.hidden&&me)pull()},30000);
+setInterval(()=>{if(ui.t==='res'&&!document.hidden&&me&&document.activeElement?.tagName!=='SELECT')pull()},30000);
 draw();if(me)idle();flush();pull();
 }
 </script></body></html>
