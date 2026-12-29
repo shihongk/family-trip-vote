@@ -31,13 +31,18 @@ summary{min-height:36px;padding-top:8px;color:var(--mute);font-size:15px;cursor:
 .btn{min-height:50px;border:0;border-radius:10px;background:var(--blue);color:var(--onb);font-weight:600;padding:0 18px}.btn.g{background:var(--soft);color:var(--ink)}
 select{font:inherit;color:inherit;width:100%;min-height:48px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:0 8px;font-size:16px}header select{width:auto;min-width:150px;min-height:44px;background:#fff;color:#111a44;border:0;font-weight:600;margin-inline-start:8px}
 .flt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 4px}.flt label{font-size:14px;color:var(--mute)}.flt select{color:var(--ink)}.tag{display:inline-block;background:var(--soft);border-radius:6px;font-size:14px;padding:1px 8px;margin:0 5px 0 0}
-.row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.sb{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--soft);margin:8px 0}.sb i{display:block}.sb .love{background:var(--blue)}.sb .ok{background:var(--yel)}.sb .no{background:var(--mute)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.ph{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -14px 10px;padding:0 14px}.ph button{position:relative;flex:0 0 86%;padding:0;border:0;border-radius:12px;overflow:hidden;background:var(--soft);aspect-ratio:3/2;scroll-snap-align:center}.ph button:only-child{flex-basis:100%}.ph img{width:100%;height:100%;object-fit:cover;display:block}.ph span{position:absolute;inset:auto auto 8px 8px;background:#111a44;color:#fff;border-radius:6px;font-size:13px;padding:1px 8px}
+.pl>.ph:first-child,.card>.ph:first-child{margin-top:0}.mp{display:inline-flex;align-items:center;min-height:44px;color:var(--blue);font-weight:600}
+dialog{border:0;padding:0;margin:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:#0b0f26;color:#fff}dialog[open]{display:flex;flex-direction:column}dialog img{flex:1;min-height:0;width:100%;object-fit:contain}dialog .bar2{display:flex;gap:10px;align-items:center;padding:12px 16px max(12px,env(safe-area-inset-bottom))}dialog p{flex:1;margin:0;font-size:14px}dialog a{color:#fff}dialog button{min-height:48px;border:0;border-radius:10px;background:var(--yel);color:#111a44;font-weight:600;padding:0 18px}
+.rt{display:flex;gap:12px;align-items:center}.rt img{flex:none;width:64px;height:64px;border-radius:10px;object-fit:cover;background:var(--soft)}
+.sb{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--soft);margin:8px 0}.sb i{display:block}.sb .love{background:var(--blue)}.sb .ok{background:var(--yel)}.sb .no{background:var(--mute)}
 .cm{border-left:4px solid var(--yel);padding-left:10px;margin:8px 0 0;overflow-wrap:anywhere}
 .foot{position:fixed;inset:auto 0 0;background:var(--yel);color:#111a44;z-index:4;padding:12px 0 max(12px,env(safe-area-inset-bottom));font-weight:600}
 </style></head><body>
 <header><div class="w"><h1>Family trip vote</h1><p id="who"></p></div></header>
 <nav hidden><div class="w" role="tablist"><button role="tab" data-t="places">Places</button><button role="tab" data-t="acts">Activities</button><button role="tab" data-t="res">Results</button></div></nav>
 <main class="w" id="main"></main>
+<dialog id="big" aria-label="Photo"></dialog>
 <div class="foot" hidden><div class="w" id="sync" role="status"></div></div>
 <script>
 {
@@ -137,6 +142,150 @@ const P=[
  ["phantasia","Phantasialand","cgn","Rides",1,"Older","Bigger rides, many with height limits."],
  ["xparis","Swap Cologne for Disneyland Paris","","Route change",0,"Younger","Adds a Disneyland day."]]}];
 const IC={"Nature":"M3 38l14-22 9 13 6-8 13 17zM33 9a3 3 0 1 0 6 0 3 3 0 1 0-6 0","Animals":"M15 31a9 7.5 0 1 0 18 0 9 7.5 0 1 0-18 0M8 21v3M18 12v4M30 12v4M40 21v3","Play":"M8 40l22-28h10M30 12v28M16 30h14","Evening":"M36 30A16 16 0 1 1 20 10a13 13 0 0 0 16 20zM36 8v8M32 12h8","Science":"M19 6h10M21 6v13L9 40h30L27 19V6M15 31h18","Snow":"M24 4v40M7 14l34 20M7 34l34-20","Rides":"M8 24a16 16 0 1 0 32 0 16 16 0 1 0-32 0M24 8v32M8 24h32M13 13l22 22M35 13L13 35","Culture":"M5 18L24 7l19 11zM9 22v14M19 22v14M29 22v14M39 22v14M5 40h38","Hands-on":"M12 26v-8a3 3 0 0 1 6 0v6-14a3 3 0 0 1 6 0v12-9a3 3 0 0 1 6 0v11-5a3 3 0 0 1 6 0v12c0 8-5 11-12 11S14 38 12 26z","Route change":"M8 40c10-2 6-14 16-16s6-14 16-16M5 40a3 3 0 1 0 6 0 3 3 0 1 0-6 0M37 8a3 3 0 1 0 6 0 3 3 0 1 0-6 0"};
+// Photos from Wikimedia Commons: folder, file, author, licence, 1 = small original. PH maps an id to photos; a minus sign marks a similar place.
+const FO=[
+["c3","Vivid_Sydney_-_Opera_House_sails_(9003595568).jpg","Robyn Jay","CC BY-SA 2.0"],
+["ef","The_Bowen_Falls_Milord_Sound._(53046737446).jpg","Bernard Spragg","Public domain"],
+["00","Gyeongbokgung_Hanbok_13_(32269589783).jpg","Republic of Korea","CC BY-SA 2.0"],
+["83","Tateyama_Kurobe_Alpine_Route_(2017-05-02)_-_Flickr.jpg","elminium","CC BY 2.0"],
+["30","Windmills_at_Zaanse_Schans,_Zaanstad,_2022.jpg","DimiTalen","CC0"],
+["b7","Common_clownfish.jpg","Janderk","Public domain"],
+["e9","Green_turtle_swimming_out_for_a_breath_at_the_GBR.jpg","Ppmh21","CC BY-SA 4.0"],
+["57","Kuranda_Scenic_Railway_01.jpg","Matt Blank","CC BY 2.0"],
+["5a","Skyrail_Rainforest_Cableway-1-Cairns,_Queensland,_Australia-20050131.jpg","Amayagan","CC0"],
+["ff","Esplanade_Lagoon,_Cairns,_2025,_13.jpg","Chris Olszewski","CC BY-SA 4.0"],
+["bd","Esplanade_Lagoon,_Cairns,_2025,_10.jpg","Chris Olszewski","CC BY-SA 4.0"],
+["55","Green_Island,_Queensland_QUT-7257-15.jpg","Jack Bain","CC BY 4.0"],
+["e5","Green_Island,_Queensland_C.JPG","Wouter Hagens","CC BY-SA 3.0"],
+["89","Vivid_Sydney_-_Opera_House_sails_(9002409735).jpg","Robyn Jay","CC BY-SA 2.0"],
+["42","Vivid_Sydney_-_Opera_House_sails_(9003690568).jpg","Robyn Jay","CC BY-SA 2.0"],
+["db","Koala_on_a_tree_in_Sydney's_Zoo.jpg","Lex Melony","CC BY-SA 4.0"],
+["ea","Taronga_Zoo_giraffe_002.jpg","Sardaka","CC BY-SA 4.0"],
+["ea","Allosaurus_atrox_theropod_dinosaur_(Morrison_Formation,_Upper_Jurassic;_Cleveland-Lloyd_Quarry,_northern_Emery_County,_east-central_Utah,_USA)_2_(15188905480).jpg","James St. John","CC BY 2.0"],
+["9e","Allosaurus_atrox.jpg","James St. John","CC BY 2.0"],
+["ba","001_Humpback_whale_breaching_in_Ballena_Marine_National_Park_Photo_by_Giles_Laurent.jpg","Giles Laurent","CC BY-SA 4.0"],
+["ba","Humpback_whale_sydney.jpg","Mahyar2698","CC BY-SA 4.0"],
+["b1","Tulleys_Farm_Outfitter_Escape_Room.jpg","ORpretom","CC BY-SA 4.0"],
+["5f","Escape_Quest_-_The_Black_Widow_1.jpg","Hudson Bloom","CC BY-SA 4.0"],
+["d2","Questacon_and_balloon.jpg","laRuth","CC BY 2.0"],
+["32","Technopolis_(Mechelen)_01.jpg","Donarreiskoffer","CC BY-SA 4.0"],
+["d5","Child_sledding_head-first_on_a_toboggan.jpg","Margalob","CC BY-SA 4.0"],
+["71","Snow-Filled_Fun_in_Medford_(15373700300).jpg","Bureau of Land Management","Public domain"],
+["f4","Canberra_Deep_Space_Communication_Complex_(349822835).jpg","Wilson Afonso","CC BY 2.0"],
+["0d","The_National_Dinosaur_Museum-08_(26780765779).jpg","Sheba_Also","CC BY-SA 2.0"],
+["a5","Dreamworld_Gold_Coast_from_the_air.JPG","MDRX","CC BY-SA 4.0"],
+["26","Superman_Escape_Ride2.JPG","Wikimedia Commons","CC BY-SA 3.0",1],
+["ec","Uluru_sunset_glow.jpg","Brett Stanley","CC BY-SA 4.0"],
+["cb","Uluru_sunset_-_(13113209863).jpg","Murray Foubister","CC BY-SA 2.0"],
+["39","PoiIMG_2536.jpg","Sassyangelkiwi","CC BY-SA 4.0"],
+["51","Whakarewarewa,_Rotorua_-_Whakarewarewa9149.jpg","lumoplank","CC0"],
+["19","Day_4-_Polynesian_Spa.jpg","Wendy Harman","CC BY 2.0"],
+["2f","Polynesian_Spa,_Rotorua.jpg","Holiday Point","CC BY 2.0"],
+["9b","Champagne_Pool_Wai-O-Tapu_1_(31112858123).jpg","Tony Hisgett","CC BY 2.0"],
+["3f","Lady_Knox_Geyser_-_2013.04_-_panoramio.jpg","rheins","CC BY 3.0"],
+["82","Hobbiton_Movie_Set,_Matamata.jpg","Andres Iga","CC0"],
+["89","Hobbit_holes_reflected_in_water.jpg","Jackie.lck","CC BY 2.0"],
+["c1","David_Trubridge_Treewalks.jpg","CourtneyJH","CC BY-SA 4.0"],
+["c4","Redwoods_Forest_Rotorua_27.jpg","Panamitsu","CC BY-SA 4.0"],
+["76","Skyride_at_Sentosa_Luge_and_Skyride,_Singapore_-_20080209.jpg","Brenda Butterworth","CC BY-SA 2.0"],
+["78","The_Luge_track_from_the_Gondala_above2_-_Rotorua_(112997063).jpg","Charlie Brewer","CC BY-SA 2.0"],
+["9f","Snow_tubing_4.jpg","NativeForeigner","CC BY-SA 3.0"],
+["c4","Snow-Filled_Fun_in_Medford_(15372709499).jpg","Bureau of Land Management","Public domain"],
+["68","Outdoor_skating_rink_-_geograph.org.uk_-_3774993.jpg","Neil Owen","CC BY-SA 2.0"],
+["7c","Ice_rink_outdoors_Aarhus_03.jpg","Ciara Ní Riain","CC BY-SA 4.0"],
+["c4","Tsurunoyu_onsen_rotenburo2.JPG","Markmark28","CC BY-SA 3.0"],
+["5f","Lake_Tekapo_&_Mountains.jpg","Jun","CC BY 2.0"],
+["ef","Herding-6.png","Entreprogreur","CC BY-SA 4.0"],
+["18","Sheep_Shearing_-_Dorset_County_Show_2025_-_54789039093.jpg","Stephen and Helen Jones","CC BY-SA 4.0"],
+["49","Flocking_Back_to_the_Hills_of_Cronan_Ranch_(42065365162).jpg","blmcalifornia","Public domain"],
+["05","Flocking_Back_to_the_Hills_of_Cronan_Ranch_(28238208928).jpg","blmcalifornia","Public domain"],
+["fa","Church_of_the_Good_Shepherd_on_the_shores_of_Lake_Tekapo_(ann19065a).jpg","Fraser Gunn","CC BY 4.0"],
+["a8","Mount_John_University_Observatory_(9618676129).jpg","Bernard Spragg","CC0"],
+["a6","Airplane_-_Sir_Edmund_Hillary_Alpine_Centre_-_Hermitage_Hotel-_Aoraki_Mount_Cook_National_Park,_NZ_-_DSC04981.jpg","Daderot","CC0"],
+["46","Hooker_Valley_towards_Aoraki_Mount_Cook_at_sunset.jpg","Pseudopanax","CC BY 3.0"],
+["c9","Puzzling_World,_Wanaka,_New_Zealand.jpg","Ulrich Lange","CC BY-SA 4.0"],
+["31","Puzzling_World_wall_of_faces.jpg","Rexness","CC BY-SA 2.0"],
+["c9","Skyline_Queenstown_Gondola.jpg","Skyline Enterprises NZ","CC BY-SA 4.0"],
+["d7","Luge_ride_at_Sentosa_Luge_and_Skyride,_Singapore_-_20140213.jpg","RM Bulseco","CC BY 2.0"],
+["7e","Skiier_at_Coronet_Peak.jpg","Ted Percival","CC BY 2.0"],
+["73","Coronet_Peak_05.jpg","Kiwi Discovery Queenstown","CC BY 2.0"],
+["a2","TSS_Earnslaw_Steamship_Lake_Whakatipu_2024_02.jpg","Librarian Conan","CC0"],
+["9a","TSS_Earnslaw-Queenstown-New_Zealand-global.jpg","RupertDesign","CC BY-SA 4.0"],
+["96","Thrill_seekers._Shotover_Jet._(18212837748).jpg","Bernard Spragg","CC0"],
+["90","The_Shotover_Jet._(7)_(8114808963).jpg","Bernard Spragg","CC0"],
+["15","Milky_Way_Glowworm_Cave.jpg","Ian Fox","CC0"],
+["6b","Glowworms_Inside_the_Ruakuri_Cave,_Waitomo,_New_Zealand_(50802159987).jpg","Joe Ross","CC BY-SA 2.0"],
+["07","Cruising_on_Milford_Sound;_2014.jpg","Bernard Spragg","CC0"],
+["18","Milford_Mariner_cruise_boat_at_Milford_Sound_wharf.jpg","Pseudopanax","Public domain"],
+["c3","Little_Penguin_(Eudyptula_minor)_swimming,_International_Antarctic_Centre,_Christchurch,_New_Zealand.JPG","Wmpearl","Public domain",1],
+["fd","Vehicles_-_International_Antarctic_Centre_-_Christchurch,_NZ_-_DSC01474.jpg","Daderot","CC0"],
+["8e","Sky_Capsule_train_at_Haeundae_Blueline_Park,_Busan.jpg","VN.NguyenDucDuy","CC BY-SA 4.0"],
+["b8","Colorful_houses_in_Gamcheon_Culture_Village_at_sunset_in_Busan_South_Korea.jpg","Basile Morin","CC BY-SA 4.0"],
+["fb","Gamcheon_Culture_Village_-_55503487490.jpg","xiquinhosilva","CC BY 4.0"],
+["b3","20170826_Lotte_Giants_in_Sajik.jpg","@Squeeze_bunt","CC BY 2.0 KR"],
+["a5","롯데자이언츠응원.jpg","히히히","CC BY-SA 3.0"],
+["93","Sentosa_Luge_3.JPG","Terence Ong","CC BY 2.5"],
+["a7","Water_reflection_of_Donggung_Palace_in_Wolji_Pond_at_blue_hour_in_Gyeongju_South_Korea.jpg","Basile Morin","CC BY-SA 4.0"],
+["94","GyeongjuBurialMounds.JPG","Amy Elise Keel","CC BY-SA 3.0"],
+["ea","Daegwallyeong_Sheep_Farm.jpg","Ken Eckert","CC BY-SA 4.0"],
+["64","Border_Collie_herding_sheep.jpg","mozzercork","CC BY 2.0"],
+["6d","Seoraksan_Cable_Car_03.jpg","Bernard Gagnon","CC0"],
+["cf","Sokcho,_Seoraksan_National_Park,_Gwongeumseong.jpg","Dr. Thomas Liptak","CC BY-SA 4.0"],
+["60","2016년_6월_9일_강릉단오제_DSC01834.jpg","최광모 (Choe Kwangmo)","CC BY-SA 4.0"],
+["90","2016년_6월_8일_강릉단오제_DSC01822.jpg","최광모 (Choe Kwangmo)","CC BY-SA 4.0"],
+["52","환선굴_(29).JPG","콩가루","CC BY-SA 4.0"],
+["80","환선굴_(51).JPG","콩가루","CC BY-SA 4.0"],
+["3f","Changing_Guard_at_Gyeongbokgung_2018-09-05_(01).jpg","De-Shao Liu","CC BY-SA 4.0"],
+["01","20240602_110854_Dora_Observatory,_Demilitarized_Zone_(DMZ),_South_Korea_03.jpg","Dwxn","CC BY-SA 4.0"],
+["70","20240602_110854_Dora_Observatory,_Demilitarized_Zone_(DMZ),_South_Korea_01.jpg","Dwxn","CC BY-SA 4.0"],
+["9a","Lotte_World.jpg","SJ Yang","CC BY-SA 2.0"],
+["46","Lotte_World_day_view_1.jpg","kallerna","CC BY-SA 4.0"],
+["9d","2015-08-22_Indoor_ski_slope_at_the_Little_Ding-Dong_Science_Theme_Park.jpg","曾成訓","CC BY 2.0"],
+["b3","National_Science_Museum-a.jpg","Twotwo2019","CC BY-SA 4.0"],
+["9c","2015년_3월_29일_국립과학과천관228.jpg","최광모","CC BY-SA 4.0"],
+["bd","Pandas_at_Everland,_South_Korea.jpg","Babaibiaobin","CC0"],
+["25","Korea-Yongin-Everland-22.jpg","Nagyman","CC BY-SA 2.0"],
+["e1","Tokyo_Disneyland_Cinderella_Castle_(53441923868).jpg","Dick Thomas Johnson","CC BY 2.0"],
+["37","Castle_at_Tokyo_Disneyland.jpg","Spark0621","CC BY-SA 3.0"],
+["b6","Miraikan_Earth_globe_screen.jpg","Harperawl","CC0"],
+["33","Robot_in_Miraikan_(46800395601).jpg","Raita Futo","CC BY 2.0"],
+["05","Tyrannosaurus_rex_Bucky_-_National_Museum_of_Nature_and_Science.jpg","Photaro","CC BY-SA 4.0"],
+["4f","Triceratops_prorsus_-_National_Museum_of_Nature_and_Science.jpg","Photaro","CC BY-SA 4.0"],
+["ff","Photos_at_teamlab_planets_tokyo.jpg","Sasa0403","CC BY-SA 4.0"],
+["18","Japan_2024-04-28_(53893216325).jpg","Maarten Heerlien","CC BY 2.0"],
+["a8","Escape_Room_-_\"The_Expedition\"_(Escape_Quest_Bethesda).jpg","Hudson Bloom","CC BY-SA 4.0"],
+["c7","Escaperoom.jpg","Dumas1897","CC BY-SA 4.0"],
+["d7","Omiya-Railway-Museum_Series481-ED75.jpg","MaedaAkihiko","CC BY-SA 4.0"],
+["6b","Omiya_Railway_Museum_大宮鐵路博物館_-_panoramio.jpg","lienyuan lee","CC BY 3.0"],
+["9e","080504_Tateyama_otani-road_Tateyama_Japan02s3.jpg","663highland","CC BY 2.5"],
+["e8","Kurobe_Gorge_Railway_07.jpg","Hiroyuki Mori","CC BY-SA 2.0"],
+["f1","Kurobe_Gorge_Railway_04.jpg","Hiroyuki Mori","CC BY-SA 2.0"],
+["b1","Fukui_Prefectural_Dinosaur_Museum_20210504_14.jpg","先従隗始","CC0"],
+["7b","Fukui_Prefectural_Dinosaur_Museum_2016-07-18.jpg","papatomom","CC BY 2.0",1],
+["b1","20190705_Kanazawa_Castle-18.jpg","Balon Greyjoy","CC0"],
+["d6","Dried_fish_and_seafood_shop,_Omicho_Market,_Kanazawa.jpg","NevinThompson","CC BY-SA 4.0",1],
+["df","Nemo_Science_Museum_(24).jpg","Elekes Andor","CC BY-SA 4.0"],
+["ab","2018_-_NEMO_Science_Museum,_Amsterdam,_Netherlands_(_Ank_Kumar_)_03.jpg","Ank Kumar","CC BY-SA 4.0"],
+["06","Zaanse_Schans_(NL),_Windmühlen_--_2026_--_0493.jpg","Dietmar Rabich","CC BY-SA 4.0"],
+["ca","Canal_tour_boat_@_Amsterdam_(18674169225).jpg","Guilhem Vellut","CC BY 2.0"],
+["f6","Amsterdam_canal_boat.jpg","Tezd","CC BY-SA 3.0"],
+["ea","Naturalis-Trix-Trex-1.jpg","Hay Kranen","CC BY 4.0"],
+["6b","Naturalis_2014_-07_(14774527686).jpg","Audrey","CC BY 2.0"],
+["35","Efteling_Pirana.jpg","Stefan Scheer","CC BY 2.5"],
+["b9","Efteling_The_House_of_the_Five_Senses.jpg","Rémih","CC BY-SA 4.0"],
+["e0","Technopolis,_het_Vlaamse_doe-centrum_voor_wetenschap_en_technologie.jpg","Sarah Wuytack","CC BY-SA 4.0"],
+["f0","Iguanodon3_28-12-2007_14-20-18.jpg","Paul Hermans","CC BY-SA 3.0"],
+["29","Afgietsel_van_het_skelet_van_Iguanodon_bernissartensis_in_'Le_musée_de_l'Iguanodon'_te_Bernissart.jpg","Ronny Mg","CC0"],
+["40","Mad_River_Snow_Tubing_-_panoramio_(1).jpg","Robbtronic","CC BY 3.0"],
+["a9","Rozenhoedkaai_(canal)_and_Belfry_of_Bruges,_Bruges,_Belgium_(Ank_Kumar,_Infosys_Limited)_01.jpg","Ank Kumar","CC BY-SA 4.0"],
+["10","Geese_on_canal_in_Bruges_Belgium.jpg","Tim Adams","CC BY 3.0"],
+["ff","Schokoladenbrunnen_Schokoladenmuseum_Köln.jpg","Schokoladenmuseum Köln","CC0"],
+["45","Schokoladenmuseumkoeln_Aussenaufnahmen_Gebäude_(Quelle_Schokoladenmuseum_Köln).jpg","Schokoladenmuseum Köln","CC0"],
+["2c","Taron-1.jpg","Stefan Scheer","CC BY-SA 4.0"],
+["18","Chiapas,_Phantasialand.jpg","Partonez","CC BY-SA 4.0"],
+["34","Big_Thunder_Mountain_à_Disneyland_Paris_(2).jpg","Buzzz1981","CC0"],
+["d8","Princess_Aurora_on_a_parade_float_at_Disneyland_Paris.jpg","Wilfredo Rodríguez","CC0"]];
+const PH={"au":[1],"nz":[2],"kr":[3],"jp":[4],"nl":[5],"au-reef":[6,7],"au-kuranda":[8,9],"au-lagoon":[10,11],"au-green":[12,13],"au-vivid":[14,15],"au-zoo":[16,17],"au-dino":[-18,-19],"au-whale":[-20,21],"au-escape":[-22,-23],"au-quest":[24,-25],"au-snow":[-26,-27],"au-space":[28,29],"au-xgc":[30,31],"au-xul":[32,33],"nz-maori":[34,35],"nz-spa":[36,37],"nz-waiotapu":[38,39],"nz-hobbiton":[40,41],"nz-redwoods":[42,43],"nz-luger":[-44,45],"nz-tube":[-46,-47],"nz-rink":[-48,-49],"nz-pools":[-50,51],"nz-sheep":[-52,-53],"nz-muster":[-54,-55],"nz-stars":[56,57],"nz-hillary":[58,59],"nz-puzzle":[60,61],"nz-lugeq":[62,-63],"nz-coronet":[64,65],"nz-steam":[66,67],"nz-jet":[68,69],"nz-glow":[-70,-71],"nz-milford":[72,73],"nz-antarctic":[74,75],"kr-capsule":[76],"kr-gamcheon":[77,78],"kr-baseball":[79,80],"kr-luge":[-81,-44],"kr-tombs":[82,83],"kr-farm":[84,-85],"kr-seorak":[86,87],"kr-danoje":[88,89],"kr-cave":[-90,-91],"kr-hanbok":[3,92],"kr-dmz":[93,94],"kr-lotte":[95,96],"kr-snow":[-97],"kr-science":[99,-98],"kr-everland":[100,101],"jp-disney":[102,103],"jp-miraikan":[104,105],"jp-kahaku":[106,107],"jp-teamlab":[108,109],"jp-escape":[-110,-111],"jp-railway":[112,113],"jp-tateyama":[4,114],"jp-kurobe":[115,116],"jp-fukui":[117,118],"jp-castle":[119,120],"nl-nemo":[121,122],"nl-zaanse":[5,123],"nl-canal":[124,125],"nl-naturalis":[126,127],"nl-efteling":[128,129],"nl-techno":[25,130],"nl-iguanodon":[131,-132],"nl-tubing":[-46,-133],"nl-escape":[-110,-23],"nl-bruges":[134,135],"nl-choc":[136,137],"nl-phantasia":[138,139],"nl-xparis":[140,141]};
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const V={love:'Love it',ok:'It’s OK',no:'No thanks'},LS='tripvote1';
 const get=k=>{try{return JSON.parse(localStorage.getItem(LS+k)||'null')}catch(e){return null}},put=(k,v)=>{try{localStorage.setItem(LS+k,JSON.stringify(v))}catch(e){}};
@@ -163,13 +312,21 @@ async function pull(){if(!L)return;try{const was=people.join();setAll((await cal
 // fill in saved votes without redrawing, so nobody loses a half-typed comment
 function paint(){document.querySelectorAll('.seg').forEach(s=>{const x=my(s.dataset.id);s.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',x.v===b.dataset.v));const t=document.getElementById('c-'+s.dataset.id);if(t&&t!==document.activeElement){t.value=x.c||'';if(x.c)t.closest('details').open=true}})}
 const seg=id=>{const x=my(id);return `<div class="seg" role="group" aria-label="Vote on ${esc(ITEMS[id].n)}" data-id="${id}">${Object.entries(V).map(([k,t])=>`<button type="button" data-v="${k}" aria-pressed="${x.v===k}">${t}</button>`).join('')}</div><details ${x.c?'open':''}><summary>Add a comment</summary><textarea id="c-${id}" data-c="${id}" rows="2" maxlength="300" aria-label="Comment on ${esc(ITEMS[id].n)}">${esc(x.c)}</textarea></details>`};
+const src=(i,w)=>{const [d,f,,,s]=FO[i-1],e=encodeURIComponent(f);if(s)w=Math.min(w,500);return `https://upload.wikimedia.org/wikipedia/commons/thumb/${d[0]}/${d}/${e}/${w}px-${f.length>150?'thumbnail.jpg':e}`};
+// if a picture address fails, try Commons' own redirect once, then hide the picture
+const alt=i=>`https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(FO[i-1][1])}?width=500`;
+const im=(i,w,t)=>`<img src="${esc(src(i,w))}" data-i="${i}" loading="lazy" decoding="async" alt="${esc(t)}">`;
+const photos=id=>PH[id]?`<div class="ph">${PH[id].map(n=>{const i=Math.abs(n);return `<button type="button" data-ph="${id}|${n}" aria-label="Enlarge photo: ${esc(ITEMS[id].n)}">${im(i,960,ITEMS[id].n)}${n<0?'<span>Similar place</span>':''}</button>`}).join('')}</div>`:'';
+const GQ={'au-xgc':'Gold Coast theme parks','au-xul':'Uluru','nl-xparis':'Disneyland Paris','nl-bruges':'Bruges canals'},more=(p,a,b)=>{const q=GQ[p.id+'-'+a[0]]||a[1]+' '+(b[0]?b[1]:'');return `<a class="mp" target="_blank" rel="noopener noreferrer" href="https://www.google.com/search?udm=2&q=${encodeURIComponent(q)}">More photos on Google</a>`};
+function big(d){const [id,n]=d.split('|'),i=Math.abs(n),f=FO[i-1],g=$('#big');g.innerHTML=`${im(i,960,ITEMS[id].n)}<div class="bar2"><p><b>${ITEMS[id].n}</b>${n<0?' (similar place)':''}<br>Photo: <a target="_blank" rel="noopener noreferrer" href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(f[1])}">${esc(f[2])}, ${esc(f[3])}</a></p><button type="button" data-close>Close</button></div>`;g.showModal()}
+document.addEventListener('error',e=>{const t=e.target;if(t.tagName!=='IMG')return;if(!t.dataset.r){t.dataset.r=1;t.src=alt(t.dataset.i)}else(t.closest('.ph button')||t).remove()},true);
 const opts=(l,v)=>l.map(([k,t])=>`<option value="${esc(k)}" ${k===v?'selected':''}>${esc(t)}</option>`).join(''),sel=(k,label,l)=>`<label>${label}<select data-f="${k}">${opts(l,ui[k])}</select></label>`;
 function name(){return people.length?`<h2>Who’s voting?</h2><label for="nm">Choose your name</label><select id="nm" data-who>${opts([['','Choose…'],...people.map(n=>[n,n])],'')}</select><p class="m" style="margin-top:12px">Sharing a phone? You can switch names at the top at any time.</p>`:loaded<0?'<h2>Couldn’t load the page</h2><p>Check your connection.</p><button class="btn" data-again>Try again</button>':'<p style="margin-top:24px">Loading…</p>'}
-const places=()=>`<h2>Where do you want to go?</h2><p>Vote on each place. Then tap Activities to vote on what to do there.</p>`+P.map(p=>`<section class="card pl" style="--ah:${p.h}"><h3>${p.n}</h3><p class="m" style="margin:4px 0">${p.r}</p><p>${p.w}</p><p class="m">By day: ${p.t}<br>Snow: ${p.sn}</p>${seg(p.id)}<button class="btn g" style="width:100%;margin-top:8px" data-go="${p.id}">See ${p.a.length} activities</button></section>`).join('');
+const places=()=>`<h2>Where do you want to go?</h2><p>Vote on each place. Then tap Activities to vote on what to do there. Tap a photo to see it bigger.</p>`+P.map(p=>`<section class="card pl" style="--ah:${p.h}">${photos(p.id)}<h3>${p.n}</h3><p class="m" style="margin:4px 0">${p.r}</p><p>${p.w}</p><p class="m">By day: ${p.t}<br>Snow: ${p.sn}</p>${seg(p.id)}<button class="btn g" style="width:100%;margin-top:8px" data-go="${p.id}">See ${p.a.length} activities</button></section>`).join('');
 const PL=[['','All places'],...P.map(p=>[p.id,p.n])],KD=[['','All types'],...[...new Set(P.flatMap(p=>p.a.map(a=>a[3])))].sort().map(k=>[k,k])];
 const fits=(p,a,pl,k)=>(!pl||p.id===pl)&&(!k||a[3]===k);
 function acts(){const p=P.find(x=>x.id===ui.p);return `<div class="flt">${sel('p','Place',PL)}${sel('b','Stop',p?[['','All stops'],...p.b.map(b=>[b[0],b[1]])]:[['','Choose a place first']])}${sel('k','Type',KD)}${sel('s','Suits',[['','Everyone'],['Older','Older child'],['Younger','Younger child']])}${sel('m','My votes',[['','All'],['todo','Not voted yet'],...Object.entries(V)])}</div><div id="list">${actList()}</div>`}
-function actList(){let n=0;const h=P.map(p=>[...p.b,['','Other ideas for the route',210,0]].map(b=>{const y=p.a.filter(a=>a[2]===b[0]&&fits(p,a,ui.p,ui.k)&&(!ui.b||a[2]===ui.b)&&(!ui.s||a[5]===ui.s||a[5]==='Both')&&(!ui.m||(ui.m==='todo'?!my(p.id+'-'+a[0]).v:my(p.id+'-'+a[0]).v===ui.m)));n+=y.length;return y.length?`<div class="gh az" style="--ah:${b[2]}"><h2>${b[1]}</h2>${ui.p?'':`<p>${p.n}</p>`}${b[3]?`<p>About ${b[3]}°C by day</p>`:''}</div>`+y.map(a=>`<section class="card az" style="--ah:${b[2]}"><div class="top"><span class="ic" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="${IC[a[3]]||IC.Nature}"/></svg></span><div><h3>${a[1]}</h3><p>${a[6]}</p><p><span class="tag">${a[3]}</span><span class="tag">${b[0]?a[4]===1?'Full day':a[4]?'Half day':'Short stop':'Swap'}</span></p></div></div>${seg(p.id+'-'+a[0])}</section>`).join(''):''}).join('')).join('');
+function actList(){let n=0;const h=P.map(p=>[...p.b,['','Other ideas for the route',210,0]].map(b=>{const y=p.a.filter(a=>a[2]===b[0]&&fits(p,a,ui.p,ui.k)&&(!ui.b||a[2]===ui.b)&&(!ui.s||a[5]===ui.s||a[5]==='Both')&&(!ui.m||(ui.m==='todo'?!my(p.id+'-'+a[0]).v:my(p.id+'-'+a[0]).v===ui.m)));n+=y.length;return y.length?`<div class="gh az" style="--ah:${b[2]}"><h2>${b[1]}</h2>${ui.p?'':`<p>${p.n}</p>`}${b[3]?`<p>About ${b[3]}°C by day</p>`:''}</div>`+y.map(a=>`<section class="card az" style="--ah:${b[2]}">${photos(p.id+'-'+a[0])}<div class="top"><span class="ic" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="${IC[a[3]]||IC.Nature}"/></svg></span><div><h3>${a[1]}</h3><p>${a[6]}</p><p><span class="tag">${a[3]}</span><span class="tag">${b[0]?a[4]===1?'Full day':a[4]?'Half day':'Short stop':'Swap'}</span></p>${more(p,a,b)}</div></div>${seg(p.id+'-'+a[0])}</section>`).join(''):''}).join('')).join('');
  return `<p class="m" style="margin:10px 0 0">${n} ${n===1?'activity':'activities'}${clr(['b','k','s','m'])}</p>`+(h||'<p>Nothing matches. Clear a filter to see more.</p>')}
 const clr=k=>k.some(x=>ui[x])?` <button class="btn g" style="margin-inline-start:8px;min-height:44px" data-clr="${k}">Clear filters</button>`:'';
 function tally(id){const l=all.filter(x=>x.id===id&&(!ui.rw||same(x.name,ui.rw))),n=k=>l.filter(x=>x.v===k);return{id,l:l.filter(x=>x.v||x.c),love:n('love'),ok:n('ok'),no:n('no'),s:n('love').length*2+n('ok').length-n('no').length*2,n:l.filter(x=>x.v).length}}
@@ -178,7 +335,7 @@ function res(){if(!loaded)return '<h2>Results</h2><p>Loading everyone’s votes�
  return `<div class="flt">${sel('rw','Person',[['','Everyone'],...people.map(n=>[n,n])])}${sel('rp','Place',PL)}${sel('rk','Type',KD)}${sel('rm','Show',[['','All votes'],['love','Loved by anyone'],['agree','Loved by everyone'],['split','Mixed views'],['c','With comments']])}</div><div id="list">${resList()}</div>`}
 function resList(){const show=t=>!ui.rm||(ui.rm==='love'?t.love.length:ui.rm==='agree'?people.length&&t.love.length===(ui.rw?1:people.length):ui.rm==='split'?t.love.length&&t.no.length:t.l.some(x=>x.c)),srt=(a,b)=>b.s-a.s||b.love.length-a.love.length||b.n-a.n;
  const done=people.map(n=>[n,all.filter(x=>x.v&&same(x.name,n)).length]),pl=ui.rk?[]:P.filter(p=>!ui.rp||p.id===ui.rp).map(p=>tally(p.id)).filter(show).sort(srt),ac=P.flatMap(p=>p.a.filter(a=>fits(p,a,ui.rp,ui.rk)).map(a=>tally(p.id+'-'+a[0]))).filter(t=>t.l.length&&show(t)).sort(srt);
- const card=(t,sub)=>`<section class="card pl" style="--ah:${ITEMS[t.id].h}"><h3>${ITEMS[t.id].n}</h3>${sub?`<p class="m" style="margin:2px 0">${ITEMS[t.id].p}</p>`:''}${bar(t)}</section>`;
+ const card=(t,sub)=>`<section class="card pl" style="--ah:${ITEMS[t.id].h}"><div class="rt">${PH[t.id]?im(Math.abs(PH[t.id][0]),250,''):''}<div><h3>${ITEMS[t.id].n}</h3>${sub?`<p class="m" style="margin:2px 0">${ITEMS[t.id].p}</p>`:''}</div></div>${bar(t)}</section>`;
  return `<p class="m" style="margin:10px 0 0">Votes so far: ${done.map(([n,c])=>`${esc(n)} ${c}`).join(', ')}${clr(['rw','rp','rk','rm'])}</p>${pl.length?'<h2>Places</h2>'+pl.map(t=>card(t)).join(''):''}<h2>Activities, favourites first</h2>${ac.map(t=>card(t,1)).join('')||`<p>${all.length?'Nothing matches these filters.':'No activity votes yet.'}</p>`}`}
 const list=()=>{const l=$('#list');if(l)l.innerHTML=ui.t==='res'?resList():actList();else if(ui.t==='res')draw()};
 function draw(){if(people.length&&me&&!people.includes(me))me='';if(ui.p&&!P.some(p=>p.id===ui.p))ui.p='au';const on=L&&me;put('ui',ui);$('nav').hidden=$('.foot').hidden=!on;$('#who').innerHTML=on?`<label>Voting as<select data-who>${opts(people.map(n=>[n,n]),me)}</select></label>`:'Vote on where to go and what to do.';
@@ -189,6 +346,8 @@ document.addEventListener('change',e=>{const d=e.target.dataset;if('who' in d)st
 document.addEventListener('input',e=>{const i=e.target.dataset.c;if(i)vote(i,{c:e.target.value})});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.v){const i=b.parentNode.dataset.id;vote(i,{v:my(i).v===d.v?'':d.v});paint()}
+ else if(d.ph)big(d.ph);
+ else if('close' in d)$('#big').close();
  else if(d.t){ui.t=d.t;draw();scrollTo(0,0);if(d.t==='res')pull()}
  else if(d.go){Object.assign(ui,{p:d.go,b:'',k:'',s:'',m:'',t:'acts'});draw();scrollTo(0,0)}
  else if(d.clr){for(const k of d.clr.split(','))ui[k]='';draw()}
